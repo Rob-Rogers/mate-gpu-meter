@@ -348,3 +348,43 @@ class NvidiaTest(unittest.TestCase):
         out = card.sample(1000.0, {})
         self.assertIsNone(out["gpu_pct"])
         self.assertIsNone(out["power_w"])
+
+
+class NouveauHwmonTest(unittest.TestCase):
+    """Open-source nouveau: hwmon temp/power + fdinfo load, no NVML."""
+
+    def test_nouveau_hwmon_and_fdinfo(self):
+        root = tempfile.mkdtemp()
+        card_dir = os.path.join(root, "card0")
+        device = os.path.join(card_dir, "device")
+        hwmon = os.path.join(device, "hwmon", "hwmon3")
+        os.makedirs(os.path.join(device, "power"))
+        os.makedirs(hwmon)
+        files = {
+            os.path.join(device, "vendor"): "0x10de",
+            os.path.join(device, "device"): "0x1f82",
+            os.path.join(device, "power", "runtime_status"): "active",
+            os.path.join(hwmon, "temp1_input"): "54000",
+            os.path.join(hwmon, "power1_input"): "35000000",
+            os.path.join(hwmon, "power1_cap"): "75000000",
+        }
+        for path, value in files.items():
+            with open(path, "w") as fh:
+                fh.write(value + "\n")
+        os.makedirs(os.path.join(root, "drivers", "nouveau"))
+        os.symlink(os.path.join(root, "drivers", "nouveau"),
+                   os.path.join(device, "driver"))
+        card = gpu_meter.Card(card_dir)
+        card.name, card.label = "GeForce GTX 1650", "N"
+        card._nvml = type("Fake", (), {"sample": lambda self: {}})()
+        fdinfo = {card.pci_address: {
+            "vram_used_bytes": 1 << 30,
+            "engines_ns": {"gr": 0}}}
+        card.sample(1000.0, fdinfo)
+        fdinfo[card.pci_address]["engines_ns"]["gr"] = 400_000_000
+        out = card.sample(1001.0, fdinfo)
+        self.assertEqual(out["temp_c"], 54.0)
+        self.assertEqual(out["power_w"], 35.0)
+        self.assertEqual(out["power_cap_w"], 75.0)
+        self.assertEqual(out["gpu_pct"], 40.0)
+        self.assertTrue(out["vram_partial"])
