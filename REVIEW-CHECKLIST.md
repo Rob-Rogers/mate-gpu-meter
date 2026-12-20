@@ -84,8 +84,13 @@ stand.  Items are only marked done when verified.
 
 ## Submission (only after the above, Rob approves exact text)
 
-- [ ] Check WNPP for an existing ITP/RFP for a MATE GPU applet.
-- [ ] ITP bug, mentors.debian.net upload, RFS bug.
+- [x] ITP filed by Rob 2026-12-19 21:15 EST, acknowledged as
+      Bug#1158398 (verified live on bugs.debian.org); changelog
+      now carries Closes: #1158398, clearing the last lintian
+      warning. Changelog/docs push to GitHub pending Rob's go.
+- [ ] mentors.debian.net upload, RFS bug (draft: RFS-DRAFT.txt,
+      Rob approves exact text; changelog UNRELEASED -> unstable
+      and sbuild/autopkgtest before upload).
 - [ ] Approach the Debian MATE team for sponsorship.
 - [ ] Respond to sponsor review rounds; NEW queue; unstable;
       testing migration.

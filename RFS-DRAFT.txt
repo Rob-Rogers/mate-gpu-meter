@@ -1,0 +1,67 @@
+DRAFT - not sent. Rob approves exact text before anything public.
+Prepared 2026-12-19 after ITP Bug#1158398 was acknowledged.
+
+Route: upload the source package to mentors.debian.net first
+(needs Rob's mentors account + dput), then file this RFS against
+the sponsorship-requests pseudo-package, and also approach the
+Debian MATE team directly - a sponsor who runs MATE is the
+realistic path, and the team may prefer it under their umbrella.
+
+Before upload: changelog distribution UNRELEASED -> unstable,
+build source package from the tagged v0.1.1 upstream tarball,
+sbuild clean-chroot build, lintian clean, autopkgtest pass.
+Gemma validation still pending - do not claim it.
+
+To: submit@bugs.debian.org
+Subject: RFS: mate-gpu-meter-applet/0.1.1-1 [ITP] -- GPU load, VRAM and power meter applet for the MATE panel
+
+Package: sponsorship-requests
+Severity: wishlist
+
+Dear mentors,
+
+I am looking for a sponsor for my package "mate-gpu-meter-applet":
+
+ * Package name    : mate-gpu-meter-applet
+   Version         : 0.1.1-1
+   Upstream Author : Rob Rogers <rob@ontariohighspeed.ca>
+ * URL             : https://github.com/Rob-Rogers/mate-gpu-meter
+ * License         : LGPL-2.1-or-later
+   Programming Lang: Python
+   Section         : x11
+
+It builds those binary packages:
+
+  mate-gpu-meter-applet - GPU load, VRAM and power meter applet
+                          for the MATE panel
+
+To access further information about this package, please visit
+the following URL:
+
+  https://mentors.debian.net/package/mate-gpu-meter-applet/
+
+Alternatively, you can download the package with dget using this
+command:
+
+  dget -x https://mentors.debian.net/debian/pool/main/m/mate-gpu-meter-applet/mate-gpu-meter-applet_0.1.1-1.dsc
+
+Changes since the last upload:
+
+  * Initial release (Closes: #1158398).
+
+MATE GPU Meter is an applet for the MATE panel that shows GPU
+load, VRAM use and power draw (with TDP/cap) for every graphics
+card at once, which the stock system monitor applet does not
+cover.  AMD cards are read through amdgpu sysfs, Intel cards
+through the xe/i915 idle-residency counters and DRM fdinfo,
+NVIDIA cards through NVML with the proprietary driver and
+through hwmon/fdinfo with the open-source nouveau driver, and
+other DRM drivers through fdinfo.  No vendor tools are shelled
+out to and no privileges are required, and a runtime-suspended
+card is left asleep rather than woken by sensor reads.
+
+I intend to maintain this package myself, ideally under the
+Debian MATE team umbrella if they are willing.
+
+Regards,
+  Rob Rogers
