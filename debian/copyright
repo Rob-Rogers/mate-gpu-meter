@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: mate-gpu-meter
-Upstream-Contact: Rob Rogers <rrogers@ontariohighspeed.ca>
+Upstream-Contact: Rob Rogers <rob@ontariohighspeed.ca>
 Source: https://github.com/Rob-Rogers/mate-gpu-meter
 
 Files: *

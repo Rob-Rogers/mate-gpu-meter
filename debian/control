@@ -1,7 +1,7 @@
 Source: mate-gpu-meter-applet
 Section: x11
 Priority: optional
-Maintainer: Rob Rogers <rrogers@ontariohighspeed.ca>
+Maintainer: Rob Rogers <rob@ontariohighspeed.ca>
 Build-Depends: debhelper-compat (= 14),
                dh-sequence-python3,
                python3

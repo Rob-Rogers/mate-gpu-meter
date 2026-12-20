@@ -3,11 +3,11 @@ Subject: ITP: mate-gpu-meter-applet -- GPU load, VRAM and power meter applet for
 
 Package: wnpp
 Severity: wishlist
-Owner: Rob Rogers <rrogers@ontariohighspeed.ca>
+Owner: Rob Rogers <rob@ontariohighspeed.ca>
 
 * Package name    : mate-gpu-meter-applet
   Version         : 0.1.0
-  Upstream Author : Rob Rogers <rrogers@ontariohighspeed.ca>
+  Upstream Author : Rob Rogers <rob@ontariohighspeed.ca>
 * URL             : https://github.com/Rob-Rogers/mate-gpu-meter
 * License         : LGPL-2.1-or-later
   Programming Lang: Python
