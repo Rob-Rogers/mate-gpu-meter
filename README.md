@@ -143,7 +143,7 @@ gates and submission route are in `DEBIAN-PACKAGING.md`.
 
 ## License
 
-Copyright (C) 2026 Rob Rogers.  Licensed under the GNU Lesser
+Copyright (C) 2026 Rob Rogers <rob@ontariohighspeed.ca>.  Licensed under the GNU Lesser
 General Public License, version 2.1 or (at your option) any later
 version (LGPL-2.1-or-later).  Full text in `LICENSE`.
 
