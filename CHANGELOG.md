@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 - 2026-12-19
+
+- NVIDIA proprietary-driver support via NVML (dlopened, optional):
+  load, VRAM, power/TDP, temperature.  nouveau degrades gracefully.
+- Battery-aware slowdown: sample 5x less often on battery.
+- Explicit no-warranty statement in README.
+
 ## 0.1.0 - 2026-12-19
 
 Initial release.

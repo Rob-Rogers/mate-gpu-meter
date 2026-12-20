@@ -30,6 +30,10 @@ no intel_gpu_top):
                  physical_vram_size_bytes for total VRAM, DRM fdinfo
                  resident VRAM for used VRAM, hwmon power/temp
   Intel (i915)   rc6_residency_ms deltas, lmem_total_bytes, fdinfo
+  NVIDIA         NVML (libnvidia-ml.so.1, loaded with ctypes if the
+                 proprietary driver provides it; no nvidia-smi shell-out,
+                 no hard dependency).  nouveau has no NVML and falls
+                 back to fdinfo/hwmon like anything else.
   anything else  DRM fdinfo engine time + resident memory (nouveau etc.)
 
 A runtime-suspended card is reported asleep and is NOT read further:
@@ -127,6 +131,97 @@ def _clamp_pct(value):
     return max(0.0, min(100.0, float(value)))
 
 
+class Nvml:
+    """Minimal NVML reader for NVIDIA proprietary-driver cards.
+
+    The library is dlopened lazily and every call is optional: if
+    libnvidia-ml.so.1 is absent (nouveau, no NVIDIA card) or a call
+    fails, the card simply reports what sysfs/fdinfo gave, which
+    for NVIDIA is usually nothing, and those parts are not drawn.
+    No nvidia-smi subprocess, no root, no package dependency.
+    """
+
+    _lib = None
+    _lib_tried = False
+
+    def __init__(self, pci_address):
+        self.pci_address = pci_address
+        self._handle = None
+
+    @classmethod
+    def _load(cls):
+        if cls._lib_tried:
+            return cls._lib
+        cls._lib_tried = True
+        try:
+            import ctypes
+            lib = ctypes.CDLL("libnvidia-ml.so.1")
+            if lib.nvmlInit_v2() != 0:
+                return None
+            cls._lib = lib
+        except (OSError, AttributeError):
+            cls._lib = None
+        return cls._lib
+
+    def _device(self):
+        if self._handle is not None:
+            return self._handle
+        lib = self._load()
+        if lib is None:
+            return None
+        import ctypes
+        handle = ctypes.c_void_p()
+        # NVML wants e.g. "0000:01:00.0"; our PCI address is that.
+        rc = lib.nvmlDeviceGetHandleByPciBusId_v2(
+            self.pci_address.encode(), ctypes.byref(handle))
+        if rc != 0:
+            return None
+        self._handle = handle
+        return handle
+
+    def sample(self):
+        """Dict of readings, keys present only when NVML answered."""
+        lib = self._load()
+        handle = self._device()
+        if lib is None or handle is None:
+            return {}
+        import ctypes
+        out = {}
+
+        class Utilization(ctypes.Structure):
+            _fields_ = [("gpu", ctypes.c_uint),
+                        ("memory", ctypes.c_uint)]
+
+        class Memory(ctypes.Structure):
+            _fields_ = [("total", ctypes.c_ulonglong),
+                        ("free", ctypes.c_ulonglong),
+                        ("used", ctypes.c_ulonglong)]
+
+        util = Utilization()
+        if lib.nvmlDeviceGetUtilizationRates(
+                handle, ctypes.byref(util)) == 0:
+            out["gpu_pct"] = _clamp_pct(util.gpu)
+            out["mem_busy_pct"] = _clamp_pct(util.memory)
+        mem = Memory()
+        if lib.nvmlDeviceGetMemoryInfo(handle, ctypes.byref(mem)) == 0:
+            out["vram_used_bytes"] = int(mem.used)
+            out["vram_total_bytes"] = int(mem.total)
+        milli_watts = ctypes.c_uint()
+        if lib.nvmlDeviceGetPowerUsage(
+                handle, ctypes.byref(milli_watts)) == 0:
+            out["power_w"] = milli_watts.value / 1000.0
+        limit = ctypes.c_uint()
+        if lib.nvmlDeviceGetPowerManagementLimit(
+                handle, ctypes.byref(limit)) == 0 and limit.value:
+            out["power_cap_w"] = limit.value / 1000.0
+        temp = ctypes.c_uint()
+        # Sensor 0 is NVML_TEMPERATURE_GPU.
+        if lib.nvmlDeviceGetTemperature(
+                handle, 0, ctypes.byref(temp)) == 0:
+            out["temp_c"] = float(temp.value)
+        return out
+
+
 class Card:
     """One DRM card.  Identity is the PCI address: cardN numbering can
     shuffle between boots, the PCI address does not."""
@@ -152,6 +247,7 @@ class Card:
         self._last_vram_total = None
         self._last_power_cap_w = None
         self._rated_max_w = None
+        self._nvml = None       # lazy Nvml, NVIDIA cards only
 
     # -- static-ish info -------------------------------------------------
     def runtime_status(self):
@@ -265,7 +361,20 @@ class Card:
                 out["power_pl2_w"] = pl2 / 1e6
             out["temp_c"] = self._temp_c(hwmon)
 
-        if self.driver == "amdgpu":
+        if self.vendor_id == "0x10de":
+            if self._nvml is None:
+                self._nvml = Nvml(self.pci_address)
+            for key, value in self._nvml.sample().items():
+                if value is not None:
+                    out[key] = value
+            if out["gpu_pct"] is None:
+                # nouveau: no NVML, fdinfo is all there is.
+                info = fdinfo.get(self.pci_address) or {}
+                out["gpu_pct"] = self._fdinfo_engine_pct(info, now)
+                if info.get("vram_used_bytes") is not None:
+                    out["vram_used_bytes"] = info["vram_used_bytes"]
+                    out["vram_partial"] = True
+        elif self.driver == "amdgpu":
             out["gpu_pct"] = _clamp_pct(_read_int(
                 os.path.join(self.device_dir, "gpu_busy_percent")))
             out["mem_busy_pct"] = _clamp_pct(_read_int(

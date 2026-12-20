@@ -306,3 +306,45 @@ class BatteryTest(unittest.TestCase):
         root = self._supply({"AC": {"type": "Mains", "online": "1"}})
         self.assertFalse(gpu_meter.on_battery(root))
         self.assertFalse(gpu_meter.on_battery("/nonexistent"))
+
+
+class NvidiaTest(unittest.TestCase):
+    def _card(self, driver):
+        root = tempfile.mkdtemp()
+        card_dir = os.path.join(root, "card0")
+        device = os.path.join(card_dir, "device")
+        os.makedirs(os.path.join(device, "power"))
+        for name, value in (("vendor", "0x10de"), ("device", "0x2484")):
+            with open(os.path.join(device, name), "w") as fh:
+                fh.write(value + "\n")
+        with open(os.path.join(device, "power", "runtime_status"),
+                  "w") as fh:
+            fh.write("active\n")
+        os.makedirs(os.path.join(root, "drivers", driver))
+        os.symlink(os.path.join(root, "drivers", driver),
+                   os.path.join(device, "driver"))
+        card = gpu_meter.Card(card_dir)
+        card.name, card.label = "GeForce RTX 3070", "N"
+        return card
+
+    def test_nvml_readings_fill_sample(self):
+        card = self._card("nvidia")
+        card._nvml = type("Fake", (), {"sample": lambda self: {
+            "gpu_pct": 73.0, "mem_busy_pct": 41.0,
+            "vram_used_bytes": 6 << 30, "vram_total_bytes": 8 << 30,
+            "power_w": 198.0, "power_cap_w": 220.0,
+            "temp_c": 67.0}})()
+        out = card.sample(1000.0, {})
+        self.assertEqual(out["gpu_pct"], 73.0)
+        self.assertEqual(out["power_w"], 198.0)
+        self.assertEqual(out["power_cap_w"], 220.0)
+        self.assertEqual(out["temp_c"], 67.0)
+        self.assertAlmostEqual(out["vram_pct"], 75.0)
+        self.assertFalse(out["vram_partial"])
+
+    def test_nouveau_without_nvml_degrades(self):
+        card = self._card("nouveau")
+        card._nvml = type("Fake", (), {"sample": lambda self: {}})()
+        out = card.sample(1000.0, {})
+        self.assertIsNone(out["gpu_pct"])
+        self.assertIsNone(out["power_w"])

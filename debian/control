@@ -26,8 +26,9 @@ Description: GPU load, VRAM and power meter applet for the MATE panel
  once, which the stock system monitor applet does not cover.
  .
  AMD cards are read through amdgpu sysfs, Intel cards through the
- xe/i915 idle-residency counters and DRM fdinfo, and other DRM
- drivers through fdinfo.  No vendor tools and no privileges are
+ xe/i915 idle-residency counters and DRM fdinfo, NVIDIA cards
+ through NVML when the proprietary driver provides it, and other
+ DRM drivers through fdinfo.  No vendor tools and no privileges are
  required, and a runtime-suspended card is left asleep rather than
  woken by sensor reads.
  .

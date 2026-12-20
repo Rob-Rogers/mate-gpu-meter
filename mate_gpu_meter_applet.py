@@ -59,7 +59,7 @@ try:
 except (ValueError, ImportError):
     MatePanelApplet = None
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 APP_ID = "GpuMeterApplet"
 FACTORY_ID = "GpuMeterAppletFactory"
 HISTORY_LEN = 60

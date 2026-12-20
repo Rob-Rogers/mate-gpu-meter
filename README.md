@@ -85,9 +85,10 @@ Unit tests (15) cover these setups with fake sysfs trees:
 - Intel integrated (i915/xe): load from rc6/idle residency; VRAM
   is shared system memory and usually unreported, so no VRAM bar
   or watts are drawn for it.
-- NVIDIA (nouveau or proprietary): the card is listed, but neither
-  driver exposes load/power in sysfs, so those parts are not
-  drawn.  No vendor tool is shelled out to.
+- NVIDIA proprietary driver: load, VRAM, power/TDP and temperature
+  via NVML, dlopened if libnvidia-ml.so.1 is present; no
+  nvidia-smi shell-out and no package dependency.  nouveau has no
+  NVML, so it degrades to fdinfo/hwmon readings only.
 - AMD APUs: hwmon power is whole-socket power (CPU+GPU), as the
   driver reports it.
 - Sleeping cards (runtime-suspended) are shown dimmed and are
@@ -125,7 +126,7 @@ Sampler alone, also usable as a busy-check for scripts:
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` - 18 tests, fake
+`python3 -m unittest discover -s tests -v` - 20 tests, fake
 sysfs/proc shaped like COLUMBIA (Arc A750 xe channel-2 power only,
 WX 9100 power1_input with 170 W cap) and Odyssey-class hybrid
 setups, including the suspended-card and hostile-config cases.

@@ -6,7 +6,7 @@ Severity: wishlist
 Owner: Rob Rogers <rob@ontariohighspeed.ca>
 
 * Package name    : mate-gpu-meter-applet
-  Version         : 0.1.0
+  Version         : 0.1.1
   Upstream Author : Rob Rogers <rob@ontariohighspeed.ca>
 * URL             : https://github.com/Rob-Rogers/mate-gpu-meter
 * License         : LGPL-2.1-or-later
@@ -18,8 +18,9 @@ Owner: Rob Rogers <rob@ontariohighspeed.ca>
  once, which the stock system monitor applet does not cover.
  .
  AMD cards are read through amdgpu sysfs, Intel cards through the
- xe/i915 idle-residency counters and DRM fdinfo, and other DRM
- drivers through fdinfo.  No vendor tools and no privileges are
+ xe/i915 idle-residency counters and DRM fdinfo, NVIDIA cards
+ through NVML when the proprietary driver provides it, and other
+ DRM drivers through fdinfo.  No vendor tools and no privileges are
  required, and a runtime-suspended card is left asleep rather than
  woken by sensor reads.
  .
