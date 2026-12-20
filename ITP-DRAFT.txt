@@ -1,0 +1,33 @@
+To: submit@bugs.debian.org
+Subject: ITP: mate-gpu-meter-applet -- GPU load, VRAM and power meter applet for the MATE panel
+
+Package: wnpp
+Severity: wishlist
+Owner: Rob Rogers <rrogers@ontariohighspeed.ca>
+
+* Package name    : mate-gpu-meter-applet
+  Version         : 0.1.0
+  Upstream Author : Rob Rogers <rrogers@ontariohighspeed.ca>
+* URL             : https://github.com/Rob-Rogers/mate-gpu-meter
+* License         : LGPL-2.1-or-later
+  Programming Lang: Python
+  Description     : GPU load, VRAM and power meter applet for the MATE panel
+
+ MATE GPU Meter is an applet for the MATE panel that shows GPU load,
+ VRAM use and power draw (with TDP/cap) for every graphics card at
+ once, which the stock system monitor applet does not cover.
+ .
+ AMD cards are read through amdgpu sysfs, Intel cards through the
+ xe/i915 idle-residency counters and DRM fdinfo, and other DRM
+ drivers through fdinfo.  No vendor tools and no privileges are
+ required, and a runtime-suspended card is left asleep rather than
+ woken by sensor reads.
+ .
+ A sensors-applet style preferences dialog configures which cards
+ are shown, their panel order, and which readings each card shows.
+
+I intend to maintain this package myself, ideally under the Debian
+MATE team umbrella if they are willing.  The packaging is already
+prepared in the upstream repository (debian/ directory), builds
+with dpkg-buildpackage, and passes lintian except for the
+initial-upload ITP reference this bug will provide.

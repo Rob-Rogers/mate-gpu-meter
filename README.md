@@ -125,7 +125,7 @@ Sampler alone, also usable as a busy-check for scripts:
 
 ## Tests
 
-`python3 -m unittest discover -s tests -v` - 15 tests, fake
+`python3 -m unittest discover -s tests -v` - 18 tests, fake
 sysfs/proc shaped like COLUMBIA (Arc A750 xe channel-2 power only,
 WX 9100 power1_input with 170 W cap) and Odyssey-class hybrid
 setups, including the suspended-card and hostile-config cases.
@@ -142,3 +142,12 @@ gates and submission route are in `DEBIAN-PACKAGING.md`.
 Copyright (C) 2026 Rob Rogers.  Licensed under the GNU Lesser
 General Public License, version 2.1 or (at your option) any later
 version (LGPL-2.1-or-later).  Full text in `LICENSE`.
+
+## No warranty
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+Lesser General Public License for more details.  You use it at
+your own risk: the author accepts no liability for any damage
+arising from its use, including hardware, data or battery life.
