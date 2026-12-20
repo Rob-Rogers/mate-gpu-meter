@@ -1,5 +1,5 @@
-mate-gpu-meter-applet (0.1.1-1) UNRELEASED; urgency=medium
+mate-gpu-meter-applet (0.1.1-1) unstable; urgency=medium
 
   * Initial release (Closes: #1158398).
 
- -- Rob Rogers <rob@ontariohighspeed.ca>  Sat, 19 Dec 2026 19:30:00 -0500
+ -- Rob Rogers <rob@ontariohighspeed.ca>  Sat, 19 Dec 2026 21:37:02 -0500
