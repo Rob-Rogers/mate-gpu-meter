@@ -78,6 +78,31 @@ KNOWN_VRAM_BYTES = {
 PCI_IDS_PATHS = ("/usr/share/hwdata/pci.ids", "/usr/share/misc/pci.ids")
 
 
+def on_battery(root="/sys/class/power_supply"):
+    """True if a battery is discharging and no AC adapter is online.
+
+    Plain sysfs, no UPower/D-Bus dependency.  Desktops (no battery)
+    and unreadable entries report False, so the applet only ever
+    slows down when it is sure the machine is on battery.
+    """
+    try:
+        names = os.listdir(root)
+    except OSError:
+        return False
+    discharging = False
+    for name in names:
+        base = os.path.join(root, name)
+        kind = (_read(os.path.join(base, "type")) or "").strip()
+        if kind == "Mains":
+            if (_read(os.path.join(base, "online")) or "").strip() == "1":
+                return False
+        elif kind == "Battery":
+            status = (_read(os.path.join(base, "status")) or "").strip()
+            if status == "Discharging":
+                discharging = True
+    return discharging
+
+
 def _read(path):
     try:
         with open(path, "r", encoding="utf-8", errors="replace") as fh:

@@ -44,6 +44,7 @@ CONFIG_DEFAULTS = {
     "interval_ms": 1000,
     "show_labels": True,
     "smoothing": True,
+    "battery_slowdown": True,
     "order": [],
     "cards": {},
 }
@@ -75,7 +76,7 @@ def validate_config(raw):
             and not isinstance(interval, bool):
         cfg["interval_ms"] = int(max(MIN_INTERVAL_MS,
                                      min(MAX_INTERVAL_MS, interval)))
-    for key in ("show_labels", "smoothing"):
+    for key in ("show_labels", "smoothing", "battery_slowdown"):
         if isinstance(raw.get(key), bool):
             cfg[key] = raw[key]
     if isinstance(raw.get("order"), list):

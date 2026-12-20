@@ -278,3 +278,31 @@ class CustomNameTest(unittest.TestCase):
         self.assertLessEqual(len(name), 24)
         self.assertNotIn("\n", name)
         self.assertEqual(cfg["cards"]["0000:00:02.0"]["name"], "")
+
+
+class BatteryTest(unittest.TestCase):
+    def _supply(self, entries):
+        root = tempfile.mkdtemp()
+        for name, files in entries.items():
+            os.makedirs(os.path.join(root, name))
+            for key, value in files.items():
+                with open(os.path.join(root, name, key), "w") as fh:
+                    fh.write(value + "\n")
+        return root
+
+    def test_discharging_no_ac(self):
+        root = self._supply({
+            "AC": {"type": "Mains", "online": "0"},
+            "BAT0": {"type": "Battery", "status": "Discharging"}})
+        self.assertTrue(gpu_meter.on_battery(root))
+
+    def test_ac_online_wins(self):
+        root = self._supply({
+            "AC": {"type": "Mains", "online": "1"},
+            "BAT0": {"type": "Battery", "status": "Discharging"}})
+        self.assertFalse(gpu_meter.on_battery(root))
+
+    def test_desktop_no_battery(self):
+        root = self._supply({"AC": {"type": "Mains", "online": "1"}})
+        self.assertFalse(gpu_meter.on_battery(root))
+        self.assertFalse(gpu_meter.on_battery("/nonexistent"))

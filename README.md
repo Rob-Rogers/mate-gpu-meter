@@ -92,6 +92,8 @@ Unit tests (15) cover these setups with fake sysfs trees:
   driver reports it.
 - Sleeping cards (runtime-suspended) are shown dimmed and are
   deliberately not read, so the meter never keeps a card awake.
+- On battery the applet samples 5x less often by default
+  (Preferences, General), detected from sysfs power_supply.
 - Hotplugged cards (eGPU, driver reload) are picked up within
   about 30 seconds; cards are keyed by PCI address, so cardN
   renumbering does not lose preferences.

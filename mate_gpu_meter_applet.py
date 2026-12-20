@@ -449,10 +449,19 @@ class Controller:
         for pci in known:
             self.card_cfg(pci)
 
+    def _effective_interval_ms(self):
+        interval = self.config["interval_ms"]
+        if self.config.get("battery_slowdown") and gpu_meter.on_battery():
+            # On battery, sample 5x less often (at least every 5 s):
+            # the meter should not be a measurable battery load, and
+            # a sleeping card is never read either way.
+            interval = max(interval * 5, 5000)
+        return interval
+
     def _restart_timer(self):
         if self._timer_id is not None:
             GLib.source_remove(self._timer_id)
-        self._timer_id = GLib.timeout_add(self.config["interval_ms"],
+        self._timer_id = GLib.timeout_add(self._effective_interval_ms(),
                                           self._tick)
 
     def _tick(self):
@@ -469,7 +478,11 @@ class Controller:
                 if self._prefs is not None:
                     self._prefs._rebuild_card_list()
         self._sample_async()
-        return True
+        # Reschedule every tick so plugging/unplugging AC changes
+        # the rate on the next sample, not at the next restart.
+        self._timer_id = GLib.timeout_add(self._effective_interval_ms(),
+                                          self._tick)
+        return False
 
     def _sample_async(self):
         with self._lock:
@@ -808,7 +821,9 @@ class Preferences(Gtk.Dialog):
         row.pack_start(spin, False, False, 0)
         box.pack_start(row, False, False, 0)
         for key, label in (("show_labels", _("Show card labels")),
-                           ("smoothing", _("Smooth load changes"))):
+                           ("smoothing", _("Smooth load changes")),
+                           ("battery_slowdown",
+                            _("Slow down on battery (5x interval)"))):
             check = Gtk.CheckButton(label=label)
             check.set_active(self.controller.config[key])
             check.connect("toggled", self._on_general_toggled, key)
