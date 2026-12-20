@@ -4,7 +4,7 @@ A MATE panel applet showing GPU load, VRAM and power/TDP for every
 graphics card at once, because the system monitor applet does not
 cover GPUs and opening nvtop to answer "is the card busy?" is silly.
 
-![The applet on a MATE panel: Intel Arc and AMD WX side by side](panel-screenshot.png)
+![The applet on a MATE panel: Intel Arc and AMD WX side by side](screenshot.png)
 
 Per card on the panel (all configurable): label, load bar, VRAM bar,
 text numbers (load %, watts, VRAM used/total), optional temperature
