@@ -1,0 +1,4 @@
+mate_gpu_meter_applet.py usr/libexec/mate-gpu-meter
+gpu_meter.py usr/libexec/mate-gpu-meter
+gpu_meter_config.py usr/libexec/mate-gpu-meter
+mate-gpu-meter.svg usr/share/icons/hicolor/scalable/apps

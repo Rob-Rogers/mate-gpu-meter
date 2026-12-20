@@ -1,0 +1,7 @@
+# The panel mock is illustrative documentation for reviewers of the
+# design, not a screenshot; keep it out of release tarballs so it can
+# never be mistaken for one.
+panel-mock.png export-ignore
+# Debian packaging lives in the repo but not in upstream
+# release tarballs (lintian: no-debian-changes).
+debian/ export-ignore

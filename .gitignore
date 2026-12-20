@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.deb
+*.dsc
+*.changes
+*.buildinfo
+*.tar.gz
+*.tar.xz
+debian/.debhelper/
+debian/files
+debian/mate-gpu-meter-applet/
+debian/debhelper-build-stamp

@@ -1,0 +1,31 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	python3 -m unittest discover -s tests -v
+endif
+
+override_dh_auto_install:
+	dh_auto_install
+	# Applet definition and D-Bus service, pointed at the packaged
+	# libdir.  Same data/*.in templates install.sh uses.
+	install -d debian/mate-gpu-meter-applet/usr/share/mate-panel/applets
+	install -d debian/mate-gpu-meter-applet/usr/share/dbus-1/services
+	sed 's|@LIBDIR@|/usr/libexec/mate-gpu-meter|g' \
+		data/org.mate.panel.GpuMeter.mate-panel-applet.in \
+		> debian/mate-gpu-meter-applet/usr/share/mate-panel/applets/org.mate.panel.GpuMeter.mate-panel-applet
+	sed 's|@LIBDIR@|/usr/libexec/mate-gpu-meter|g' \
+		data/org.mate.panel.applet.GpuMeterAppletFactory.service.in \
+		> debian/mate-gpu-meter-applet/usr/share/dbus-1/services/org.mate.panel.applet.GpuMeterAppletFactory.service
+
+	# Command-line sampler, with its man page via debian/manpages.
+	install -d debian/mate-gpu-meter-applet/usr/bin
+	install -m 0755 gpu_meter.py \
+		debian/mate-gpu-meter-applet/usr/bin/mate-gpu-meter
+
+override_dh_fixperms:
+	dh_fixperms
+	chmod 0755 debian/mate-gpu-meter-applet/usr/libexec/mate-gpu-meter/mate_gpu_meter_applet.py

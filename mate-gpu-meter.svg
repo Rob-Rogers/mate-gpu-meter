@@ -1,0 +1,40 @@
+<!-- mate-gpu-meter icon, Copyright (C) 2026 Rob Rogers, SPDX-License-Identifier: LGPL-2.1-or-later -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eeeeec"/>
+      <stop offset="1" stop-color="#babdb6"/>
+    </linearGradient>
+    <linearGradient id="die" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#555753"/>
+      <stop offset="1" stop-color="#2e3436"/>
+    </linearGradient>
+  </defs>
+  <!-- pins -->
+  <g fill="#888a85">
+    <rect x="14" y="4" width="4" height="8"/><rect x="24" y="4" width="4" height="8"/>
+    <rect x="34" y="4" width="4" height="8"/><rect x="44" y="4" width="4" height="8"/>
+    <rect x="14" y="52" width="4" height="8"/><rect x="24" y="52" width="4" height="8"/>
+    <rect x="34" y="52" width="4" height="8"/><rect x="44" y="52" width="4" height="8"/>
+    <rect x="4" y="14" width="8" height="4"/><rect x="4" y="24" width="8" height="4"/>
+    <rect x="4" y="34" width="8" height="4"/><rect x="4" y="44" width="8" height="4"/>
+    <rect x="52" y="14" width="8" height="4"/><rect x="52" y="24" width="8" height="4"/>
+    <rect x="52" y="34" width="8" height="4"/><rect x="52" y="44" width="8" height="4"/>
+  </g>
+  <!-- chip body, Tango aluminium with a plain outline like the
+       stock MATE applet icons -->
+  <rect x="11" y="11" width="42" height="42" rx="4" fill="url(#body)"
+        stroke="#555753" stroke-width="2"/>
+  <rect x="18" y="18" width="28" height="28" rx="2" fill="url(#die)"
+        stroke="#2e3436" stroke-width="1.5"/>
+  <!-- load / VRAM meter bars -->
+  <g>
+    <rect x="23" y="38" width="7" height="4" fill="#73d216"/>
+    <rect x="23" y="33" width="7" height="4" fill="#73d216"/>
+    <rect x="23" y="28" width="7" height="4" fill="#edd400"/>
+    <rect x="23" y="23" width="7" height="4" fill="#f57900"/>
+    <rect x="34" y="38" width="7" height="4" fill="#3465a4"/>
+    <rect x="34" y="33" width="7" height="4" fill="#3465a4"/>
+    <rect x="34" y="28" width="7" height="4" fill="#729fcf"/>
+  </g>
+</svg>

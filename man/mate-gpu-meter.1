@@ -1,0 +1,53 @@
+.TH MATE-GPU-METER 1 "December 2026" "mate-gpu-meter 0.1.0"
+.SH NAME
+mate-gpu-meter \- GPU load, VRAM and power sampler for the GPU Load, VRAM and Power Meter applet
+.SH SYNOPSIS
+.B mate-gpu-meter
+[\fB\-\-json\fR]
+[\fB\-\-watch\fR \fIseconds\fR]
+[\fB\-\-busy\fR \fIselector\fR]
+[\fB\-\-busy\-threshold\fR \fIpercent\fR]
+[\fB\-\-debug\fR]
+.SH DESCRIPTION
+.B mate-gpu-meter
+samples every DRM graphics card and prints GPU load, VRAM used and
+total, and power draw with the card's power cap (TDP).  AMD cards are
+read through amdgpu sysfs, Intel cards through xe/i915 idle-residency
+counters and DRM fdinfo, and other DRM drivers through fdinfo.  No
+vendor tools and no privileges are required.  A runtime-suspended
+card is reported asleep and is not read, so sampling never wakes it.
+.PP
+The same sampler drives the MATE panel applet, which is added from
+the panel's
+.B Add to Panel
+dialog as
+.BR "GPU Load, VRAM and Power Meter" .
+.SH OPTIONS
+.TP
+.B \-\-json
+Print samples as JSON.
+.TP
+.BI \-\-watch " seconds"
+Sample repeatedly at the given interval.
+.TP
+.BI \-\-busy " selector"
+Exit 0 if the selected card (label, vendor, driver, PCI address or
+card name) is busy above the threshold, 1 if idle, 2 if no card
+matches.  Intended for scripts that must not disturb GPU work.
+.TP
+.BI \-\-busy\-threshold " percent"
+Busy threshold for
+.BR \-\-busy ,
+default 10.
+.TP
+.B \-\-debug
+Print each card's hwmon directory, power/energy files, modes and
+readability, then exit.  For diagnosing missing watts.
+.SH FILES
+.TP
+.I ~/.config/mate-gpu-meter/config.json
+Applet preferences: card order, enabled cards, and which readings
+each card shows, keyed by PCI address.
+.SH SEE ALSO
+.BR mate-panel (1),
+.BR mate-sensors-applet (1)

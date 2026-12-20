@@ -1,0 +1,12 @@
+[Applet Factory]
+Id=GpuMeterAppletFactory
+InProcess=false
+Location=@LIBDIR@/mate_gpu_meter_applet.py
+Name=GPU Load, VRAM and Power Meter Factory
+Description=GPU load, VRAM and power for every graphics card
+
+[GpuMeterApplet]
+Name=GPU Load, VRAM and Power Meter
+Description=GPU load, VRAM and power/TDP meter for multiple cards
+Icon=mate-gpu-meter
+MateComponentId=OAFIID:MATE_GpuMeterApplet
